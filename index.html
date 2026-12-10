@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QR Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--ink:#1f2540;--mut:#667085;--bg:#fafafa;--line:#eceef2;--acc:#ff5a1f;--grad:linear-gradient(135deg,#ff5a1f,#ff8a1f);--prep:#f59e0b;--done:#16a34a}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+h1,h2,h3{margin:0 0 .5em;letter-spacing:-.02em;line-height:1.1}
+main{max-width:1120px;margin:0 auto;padding:24px}
+.bar{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 32px;background:#fff;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;color:var(--ink);text-decoration:none}
+.logo i{width:38px;height:38px;border-radius:11px;background:var(--grad);color:#fff;display:grid;place-items:center;font-style:normal;font-size:20px}
+.links{display:flex;gap:28px;align-items:center;font-weight:500}.links a{color:var(--mut);text-decoration:none}.links a:hover{color:var(--acc)}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:18px;box-shadow:0 6px 24px rgba(31,37,64,.05)}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+input,button{font:inherit;padding:11px 16px;border:1px solid var(--line);border-radius:12px;background:#fff;color:inherit}
+button{cursor:pointer;background:var(--grad);color:#fff;border:0;font-weight:600;box-shadow:0 6px 16px rgba(255,90,31,.28)}
+button.alt{background:#fff;color:var(--ink);border:2px solid var(--ink);box-shadow:none;padding:9px 16px}
+button.big{padding:15px 28px;font-size:18px;border-radius:14px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.tag{padding:3px 12px;border-radius:99px;font-size:14px;font-weight:600;color:#fff}
+.prep{background:var(--prep)}.done{background:var(--done)}
+.opt{border:2px solid var(--line);border-radius:12px;padding:10px 18px;cursor:pointer;background:#fff}
+.opt.on{border-color:var(--acc);background:#fff4ed;font-weight:600}
+.off{opacity:.45}.msg{color:#b3261e}
+table{width:100%;border-collapse:collapse}td{padding:8px;border-bottom:1px solid var(--line)}
+a{color:var(--acc)}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center;padding:20px 0}
+.pill{display:inline-flex;align-items:center;gap:8px;background:#e8f7ee;color:#15803d;padding:8px 16px;border-radius:99px;font-weight:600;font-size:14px}
+.pill b{width:8px;height:8px;border-radius:9px;background:#22c55e}
+.hero h1{font-size:clamp(38px,6vw,64px);font-weight:800;margin:20px 0 16px}
+em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:19px;color:var(--mut);max-width:30em}
+.stats{display:flex;gap:36px;margin-top:30px}.stats b{display:block;font-size:26px}.stats span{color:var(--mut);font-size:14px}
+.stage{position:relative;border-radius:28px;background:linear-gradient(135deg,#ffd9a8,#ff9a4d 60%,#e8743a);min-height:460px;display:grid;place-items:center;padding:30px}
+.phone{width:210px;height:390px;border-radius:34px;background:#fff;border:8px solid #2a2f45;box-shadow:0 30px 50px rgba(120,50,0,.35);padding:22px 14px 14px;display:flex;flex-direction:column;gap:6px}
+.ln{display:flex;justify-content:space-between;font-size:11px;padding:9px 0;border-bottom:1px solid var(--line)}
+.phone .cta{margin-top:auto;background:var(--grad);color:#fff;text-align:center;border-radius:12px;padding:9px;font-size:12px;font-weight:700}
+.float{position:absolute;background:#fff;border-radius:16px;padding:12px 16px;box-shadow:0 14px 30px rgba(0,0,0,.15);font-size:14px}
+.f1{right:10px;top:90px}.f2{left:10px;bottom:10px;text-align:center}.f2 canvas{width:84px;display:block;margin:0 auto 4px}
+@media(max-width:820px){.hero{grid-template-columns:1fr}.links{display:none}.bar{padding:12px 16px}}
+body[class*=t-]{background:var(--mbg);color:var(--mink);font-family:var(--mfont)}
+body[class*=t-] .bar{display:none}
+body[class*=t-] main{max-width:560px;padding-top:12px}
+body[class*=t-] button{background:var(--macc);color:#fff;box-shadow:none}
+body[class*=t-] input{background:transparent;color:var(--mink);border-color:var(--macc)}
+.it{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px dashed var(--macc)}
+.t-bistro{--mbg:#fffdf8;--mink:#222;--macc:#8c1c13;--mfont:Georgia,serif}
+.t-neon{--mbg:#17102b;--mink:#f3eaff;--macc:#ff4fa3;--mfont:'Plus Jakarta Sans',sans-serif}
+.t-garden{--mbg:#eaf5e4;--mink:#1d3b1f;--macc:#3d8b37;--mfont:'Plus Jakarta Sans',sans-serif}
+
+textarea{font:inherit;padding:11px 16px;border:1px solid var(--line);border-radius:12px;background:#fff;color:inherit;min-height:74px;width:100%}
+.fg{display:grid;gap:10px}.fg>input{width:100%}.row input[type=file]{padding:8px}
+.card2{border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px 0}.card2 h4{margin:0 0 10px}
+.mrow{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.gr{flex:1;min-width:140px}
+.th{width:64px;height:48px;border-radius:10px;object-fit:cover;flex:none}.ph{display:grid;place-items:center;background:var(--line)}
+.cvp{display:block;width:100%;max-width:420px;height:auto;border-radius:12px;margin-bottom:8px}
+.qg{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}.qg canvas{width:100%}
+.cover{width:100%;height:210px;object-fit:cover;border-radius:18px;display:block}.nc{background:var(--macc)}
+.rh h1{margin:16px 0 4px;font-size:32px}.sub{opacity:.75;margin-bottom:6px}.meta{display:flex;flex-direction:column;gap:4px;font-size:14px;margin:10px 0}.meta a{color:inherit}
+.tbl{display:inline-block;background:var(--macc);color:#fff;border-radius:99px;padding:6px 16px;font-weight:700;margin:6px 0}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0;position:sticky;top:0;background:var(--mbg);z-index:4}
+.chip{white-space:nowrap;border:1px solid var(--macc);border-radius:99px;padding:6px 14px;cursor:pointer;font-size:14px}
+.dish{display:flex;gap:12px;justify-content:space-between;padding:14px 0;border-bottom:1px dashed var(--macc)}
+.ctl{display:flex;flex-direction:column;align-items:center;gap:6px}.im{width:104px;height:78px;border-radius:12px;object-fit:cover}
+.trk{border:1px solid var(--macc);border-radius:14px;padding:12px 16px;margin:12px 0}
+#ck:not(:empty){position:sticky;bottom:0;padding:12px 0;background:var(--mbg)}
+#qrsheet{display:none}
+@media print{body>*:not(#qrsheet){display:none!important}#qrsheet{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.pq{text-align:center;break-inside:avoid;font-weight:700}.pq img{width:100%}}
+</style></head><body>
+<div class="bar"><a class="logo" href="#/"><i>▦</i>QR Hub</a><nav class="links"><a href="#/">Home</a><a href="#/admin">Admin</a><span id="nav"></span></nav><a href="#/admin"><button>Admin panel</button></a></div>
+<main id="app"></main>
+<script>// Shared logic: runs in the browser (demo mode) AND in Google Apps Script (live mode).
+function run(b, T) {
+  const me = T.Restaurants.find(r => String(r.id) === String(b.rid));
+  const auth = () => { if (!me || String(me.pin) !== String(b.pin)) throw 'Wrong PIN'; };
+  const admin = () => { if (b.key !== ADMIN_KEY) throw 'Wrong admin key'; };
+  const av = v => ['true', 'yes', 'y', '1'].includes(String(v).toLowerCase());
+  const rnd = () => String(1000 + Math.floor(Math.random() * 9000));
+  const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  const PUB = ['id', 'name', 'menuTheme', 'qrStyle', 'color', 'cuisine', 'description', 'address', 'phone', 'hours', 'tables', 'cover', 'whatsapp'];
+  const strip = (r, noCover) => { const o = {}; PUB.forEach(k => o[k] = r[k] ?? ''); if (noCover) delete o.cover; return o; };
+  const setP = (r, p) => {
+    if (!String(p.name || '').trim()) throw 'Restaurant name needed';
+    if (p.cover && p.cover.length > 46000) throw 'Restaurant photo too large';
+    ['name', 'cuisine', 'description', 'address', 'phone', 'hours'].forEach(k => r[k] = String(p[k] ?? '').trim().slice(0, 400));
+    r.whatsapp = String(p.whatsapp || '').replace(/\D/g, '').slice(0, 15);
+    r.cover = p.cover || '';
+    r.tables = Math.max(1, Math.min(200, +p.tables || 1));
+  };
+  const mine = list => list.filter(x => x.rid == b.rid);
+  switch (b.action) {
+    case 'restaurants': admin(); return [{ restaurants: T.Restaurants.map(r => strip(r, 1)) }, []];
+    case 'addRestaurant': { admin();
+      const r = { menuTheme: 'bistro', qrStyle: 'square', color: '#14213d' }; setP(r, b.r);
+      const base = r.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'restaurant';
+      do { r.id = base + '-' + Math.random().toString(36).slice(2, 5); } while (T.Restaurants.some(x => x.id == r.id));
+      r.pin = rnd(); T.Restaurants.push(r); return [{ id: r.id, pin: r.pin }, ['Restaurants']]; }
+    case 'editRestaurant': admin(); if (!me) throw 'Restaurant not found';
+      setP(me, b.r); return [{ ok: 1 }, ['Restaurants']];
+    case 'resetPin': admin(); if (!me) throw 'Restaurant not found';
+      me.pin = rnd(); return [{ pin: me.pin }, ['Restaurants']];
+    case 'deleteRestaurant': admin(); if (!me) throw 'Restaurant not found';
+      T.Restaurants = T.Restaurants.filter(r => r !== me);
+      T.Menu = T.Menu.filter(m => m.rid != b.rid); T.Orders = T.Orders.filter(o => o.rid != b.rid);
+      return [{ ok: 1 }, ['Restaurants', 'Menu', 'Orders']];
+    case 'get': if (!me) throw 'Restaurant not found';
+      return [{ restaurant: strip(me), menu: mine(T.Menu) }, []];
+    case 'login': auth(); return [{ restaurant: strip(me) }, []];
+    case 'saveProfile': auth(); setP(me, b.r); return [{ ok: 1 }, ['Restaurants']];
+    case 'saveDesign': auth();
+      Object.assign(me, { menuTheme: b.menuTheme, qrStyle: b.qrStyle, color: b.color });
+      return [{ ok: 1 }, ['Restaurants']];
+    case 'saveMenu': auth();
+      T.Menu = T.Menu.filter(m => m.rid != b.rid).concat(b.items.map(i => ({
+        rid: b.rid, id: i.id || uid('m'), item: String(i.item).slice(0, 120), category: String(i.category || '').slice(0, 60),
+        price: Number(i.price) || 0, available: av(i.available), description: String(i.description || '').slice(0, 300),
+        photo: (i.photo || '').length > 46000 ? '' : (i.photo || '') })));
+      return [{ items: mine(T.Menu) }, ['Menu']];
+    case 'saveItem': { auth(); const i = b.item;
+      if (!i || !String(i.item || '').trim()) throw 'Dish name needed';
+      if (i.photo && i.photo.length > 46000) throw 'Dish photo too large';
+      const row = { rid: b.rid, id: i.id || uid('m'), item: String(i.item).trim().slice(0, 120), category: String(i.category || '').trim().slice(0, 60),
+        price: Number(i.price) || 0, available: av(i.available), description: String(i.description || '').slice(0, 300), photo: i.photo || '' };
+      const k = T.Menu.findIndex(m => m.rid == b.rid && m.id == row.id);
+      if (k < 0) T.Menu.push(row); else T.Menu[k] = row;
+      return [{ id: row.id }, ['Menu']]; }
+    case 'deleteItem': auth(); T.Menu = T.Menu.filter(m => !(m.rid == b.rid && m.id == b.id)); return [{ ok: 1 }, ['Menu']];
+    case 'setAvail': { auth(); const m = T.Menu.find(m => m.rid == b.rid && m.id == b.id);
+      if (!m) throw 'No such dish'; m.available = !!b.v; return [{ ok: 1 }, ['Menu']]; }
+    case 'orders': auth(); return [{ orders: mine(T.Orders) }, []];
+    case 'setStatus': { auth();
+      const o = T.Orders.find(o => o.id == b.id && o.rid == b.rid);
+      if (!o) throw 'No such order'; o.status = b.status; return [{ ok: 1 }, ['Orders']]; }
+    case 'place': { if (!me) throw 'Restaurant not found';
+      const t = String(b.table || '').trim().slice(0, 20); if (!t) throw 'Table number needed';
+      if (/^\d+$/.test(t) && +t > +me.tables) throw 'This restaurant has no table ' + t;
+      const menu = mine(T.Menu); let total = 0; const parts = [];
+      (b.lines || []).forEach(l => { const m = menu.find(m => m.id == l.id), q = Math.floor(+l.qty);
+        if (!m || !(q > 0 && q <= 50)) return;
+        if (!av(m.available)) throw m.item + ' is sold out';
+        total += q * Number(m.price); parts.push(q + '× ' + m.item); });
+      if (!parts.length) throw 'Your order is empty';
+      const n = { id: 'O' + Date.now().toString(36), rid: b.rid, time: Date.now(), table: t, items: parts.join(', '), total, status: 'preparing' };
+      T.Orders.push(n); return [{ id: n.id }, ['Orders']]; }
+    case 'order': { const o = T.Orders.find(o => o.id == b.id);
+      return [{ status: o ? o.status : null }, []]; }
+  }
+  throw 'Unknown action';
+}
+</script>
+<script>
+const ADMIN_KEY='admin';   // demo mode only; live mode uses the key set in Code.gs
+const API='https://script.google.com/macros/s/AKfycbwb3dD-xnD6or8A4dTeCZnC-4-rvxGF5km12N9oRxB1k4b4sTFdCHIvC_OtS5VJ6o53Sw/exec';              // paste your Apps Script /exec URL here to go live
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const avail=v=>['true','yes','y','1'].includes(String(v).toLowerCase());
+const base=()=>location.href.split('#')[0];
+const menuUrl=(id,t)=>base()+'#/m/'+id+(t?'/'+t:'');
+const DISH_NOTE='Dish photo: JPG or PNG, any size. It is cropped to 4:3 and shrunk to 480×360 px (about 30 KB). Use a landscape photo with the food in the centre.';
+const COVER_NOTE='Restaurant photo: JPG or PNG, any size. It is cropped to 960×420 px (wide, about 40 KB). Use a wide landscape photo of your dining area or signature dish.';
+let S={},timer,AU=null,seen=null,COVER='',AR='',D={id:'',photo:''};
+const mem={};
+const wrap=(store)=>({get(k){try{return window[store].getItem(k)}catch(e){return mem[k]}},set(k,v){mem[k]=v;try{window[store].setItem(k,v)}catch(e){}},del(k){delete mem[k];try{window[store].removeItem(k)}catch(e){}}});
+const st=wrap('sessionStorage'),lk=wrap('localStorage');
+function say(m){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1f2540;color:#fff;padding:12px 20px;border-radius:12px;z-index:99;max-width:90vw';document.body.append(t)}t.textContent=m;t.hidden=false;clearTimeout(t.h);t.h=setTimeout(()=>t.hidden=true,4000)}
+addEventListener('unhandledrejection',e=>say(e.reason));
+
+async function call(a,b={}){
+  b.action=a;
+  if(API){const r=await(await fetch(API,{method:'POST',body:JSON.stringify(b)})).json();if(r.error)throw r.error;return r}
+  const T=JSON.parse(lk.get('qh')||'{"Restaurants":[],"Menu":[],"Orders":[]}');
+  const[out]=run(b,T);lk.set('qh',JSON.stringify(T));return out;
+}
+
+/* ---------- photo helper: crop to w×h, compress under the Google Sheets cell limit ---------- */
+const shrink=(file,w,h,max=44000)=>new Promise((res,rej)=>{
+  const im=new Image();im.onerror=()=>rej('That file is not an image');
+  im.onload=()=>{let sc=1;
+    for(;;){const c=document.createElement('canvas');c.width=Math.round(w*sc);c.height=Math.round(h*sc);
+      const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+      const k=Math.max(c.width/im.width,c.height/im.height),dw=im.width*k,dh=im.height*k;
+      x.drawImage(im,(c.width-dw)/2,(c.height-dh)/2,dw,dh);
+      for(let q=.8;q>=.34;q-=.15){const d=c.toDataURL('image/jpeg',q);if(d.length<=max)return res(d)}
+      sc*=.8;if(sc<.3)return rej('Photo is too detailed. Try a simpler photo.')}};
+  im.src=URL.createObjectURL(file)});
+
+/* ---------- router ---------- */
+const V={'':home,admin,r:dash,m:menu};
+async function route(){
+  clearInterval(timer);document.body.className='';document.title='QR Hub';seen=null;
+  const[p,id,tb]=location.hash.slice(2).split('/');
+  try{await(V[p]||home)(id,tb)}catch(e){app.innerHTML=`<div class=card><p class=msg>${esc(e)}</p><a href="#/">Back to start</a></div>`}
+}
+addEventListener('hashchange',route);route();
+
+function home(){
+  $('#nav').textContent='';
+  app.innerHTML=`<section class=hero><div><span class=pill><b></b>Works with Excel and Google Sheets</span>
+  <h1>Create your <em>digital menu</em> in minutes</h1>
+  <p class=lead>A QR code for every table, live order alerts and Excel records for every restaurant, all in one hub.</p>
+  <div class=row><a href="#/admin"><button class=big>Open admin panel →</button></a></div>
+  <div class=row><input id=rid placeholder="Restaurant ID"><button class=alt onclick="location.hash='#/r/'+$('#rid').value.trim()">Restaurant sign-in</button></div>
+  <div class=stats><div><b>1 QR</b><span>per table</span></div><div><b>3</b><span>menu styles</span></div><div><b>Live</b><span>order alerts</span></div></div></div>
+  <div class=stage><div class=phone><b>Menu</b><div class=ln><span>Grilled paneer</span><span>₹240</span></div><div class=ln><span>Butter naan</span><span>₹60</span></div><div class=ln><span>Veg biryani</span><span>₹220</span></div><div class=ln><span>Masala chai</span><span>₹30</span></div><div class=cta>Place order</div></div>
+  <div class="float f1"><b>Table 4</b><br><span class="tag done">Completed</span></div>
+  <div class="float f2"><canvas id=hq></canvas>Scan to view menu</div></div></section>`;
+  drawQR($('#hq'),base()+'#/m/demo',{qrStyle:'rounded',color:'#1f2540'},'');
+}
+
+/* ---------- restaurant profile form (used by admin and by the restaurant dashboard) ---------- */
+const PF=(r={})=>`<div class=fg>
+<input id=p_name placeholder="Restaurant name *" value="${esc(r.name)}">
+<input id=p_cuisine placeholder="Cuisine, e.g. Biryani, Kebab, Desserts" value="${esc(r.cuisine)}">
+<textarea id=p_description placeholder="Short description shown on the menu page">${esc(r.description)}</textarea>
+<input id=p_address placeholder="Address" value="${esc(r.address)}">
+<div class=row><input id=p_phone placeholder="Phone" value="${esc(r.phone)}"><input id=p_hours placeholder="Hours, e.g. 11am – 11pm" value="${esc(r.hours)}"><input id=p_tables type=number min=1 max=200 placeholder="Number of tables *" value="${esc(r.tables||'')}"></div>
+<input id=p_whatsapp inputmode=numeric placeholder="WhatsApp number for orders, with country code, e.g. 919876543210" value="${esc(r.whatsapp)}">
+<div><img id=pv class=cvp ${r.cover?`src="${esc(r.cover)}"`:'hidden'} alt=""><input type=file id=p_cover accept="image/*"><br><small>${COVER_NOTE}</small></div></div>`;
+function mountPF(el,r){el.innerHTML=PF(r);COVER=r.cover||'';
+  $('#p_cover').onchange=async e=>{const f=e.target.files[0];if(!f)return;COVER=await shrink(f,960,420);$('#pv').src=COVER;$('#pv').hidden=false}}
+const readPF=()=>({name:$('#p_name').value,cuisine:$('#p_cuisine').value,description:$('#p_description').value,address:$('#p_address').value,phone:$('#p_phone').value,hours:$('#p_hours').value,tables:$('#p_tables').value,whatsapp:$('#p_whatsapp').value,cover:COVER});
+
+/* ---------- admin ---------- */
+function admin(){
+  $('#nav').textContent='Admin';
+  app.innerHTML=`<div class=card><h2>Admin panel</h2><div class=row><input id=key type=password placeholder="Admin key"><button onclick="adminLoad()">Unlock</button></div></div><div id=ad></div>`;
+  if(st.get('k')){$('#key').value=st.get('k');adminLoad().catch(()=>{})}
+}
+const made=h=>{$('#made').innerHTML=h};
+window.adminLoad=async(after)=>{
+  st.set('k',$('#key').value.trim());
+  const{restaurants}=await call('restaurants',{key:st.get('k')});
+  $('#ad').innerHTML=`<div class=card><h3 id=ft></h3><div id=fm></div><div id=made></div></div>
+  <div class=card><h3>Restaurants (${restaurants.length})</h3>${restaurants.map(r=>`<div class=mrow><div class=gr><b>${esc(r.name)}</b><br><small>ID ${esc(r.id)} · ${esc(r.tables)} tables</small></div>
+  <a href="#/r/${esc(r.id)}">Dashboard</a><a href="#/m/${esc(r.id)}" target=_blank>Menu</a>
+  <button class=alt onclick="editR('${esc(r.id)}')">Edit</button><button class=alt onclick="resetPin('${esc(r.id)}')">Reset PIN</button><button class=alt onclick="delR('${esc(r.id)}')">Delete</button></div>`).join('')||'<small>No restaurants yet. Add the first one above.</small>'}</div>`;
+  adminForm();if(after)made(after);
+};
+function adminForm(r){
+  AR=r?r.id:'';$('#ft').textContent=r?'Edit '+r.name:'Add restaurant';
+  mountPF($('#fm'),r||{});
+  $('#fm').insertAdjacentHTML('beforeend',`<div class=row><button onclick="saveR()">${r?'Save changes':'Add restaurant'}</button>${r?'<button class=alt onclick="adminForm()">Cancel</button>':''}</div>`);
+}
+window.adminForm=adminForm;
+window.editR=async id=>{const{restaurant:r}=await call('get',{rid:id});adminForm(r);scrollTo({top:0,behavior:'smooth'})};
+window.saveR=async()=>{
+  const key=st.get('k'),r=readPF();
+  if(AR){await call('editRestaurant',{key,rid:AR,r});await adminLoad('Changes saved.');return}
+  const{id,pin}=await call('addRestaurant',{key,r});
+  await adminLoad(`<p><b>${esc(r.name)}</b> added with ${esc(r.tables)} table QR codes. Share these now, the PIN is not shown again:<br>ID: <b>${esc(id)}</b> PIN: <b>${esc(pin)}</b></p>`);
+};
+window.resetPin=async id=>{
+  if(!confirm('Reset the PIN for this restaurant? The old PIN stops working immediately.'))return;
+  const{pin}=await call('resetPin',{key:st.get('k'),rid:id});
+  await adminLoad(`<p>New PIN for <b>${esc(id)}</b>: <b>${esc(pin)}</b>. It is not shown again.</p>`);
+};
+window.delR=async id=>{
+  if(!confirm('Delete this restaurant with its menu and orders? This cannot be undone.'))return;
+  await call('deleteRestaurant',{key:st.get('k'),rid:id});await adminLoad('Restaurant deleted.');
+};
+
+/* ---------- restaurant dashboard ---------- */
+async function dash(id){
+  const pin=st.get('pin_'+id);
+  if(!pin){return app.innerHTML=`<div class=card><h2>Restaurant sign-in</h2><div class=row><input id=pn type=password inputmode=numeric placeholder="PIN"><button onclick="signin('${esc(id)}')">Sign in</button></div><small>Forgot your PIN? Ask the QR Hub admin to reset it.</small></div>`}
+  try{await call('login',{rid:id,pin})}catch(e){st.del('pin_'+id);throw e}
+  const{restaurant:r,menu}=await call('get',{rid:id});
+  S={r,menu,pin,id,orders:[]};D={id:'',photo:''};
+  $('#nav').textContent=r.name;
+  app.innerHTML=`<h2>${esc(r.name)}</h2>
+  <div class=card><div class=row><div id=alb></div></div><div class=grid><div><h3><span class="tag prep">Preparing</span></h3><div id=oP></div></div><div><h3><span class="tag done">Completed</span></h3><div id=oC></div></div></div>
+  <button class=alt onclick=expOrders()>Download orders (Excel)</button></div>
+  <div class=card><h3>Menu</h3><div id=mn></div>
+  <div class=card2><h4 id=dt>Add a dish</h4>
+  <div class=row><input id=ni placeholder="Dish name *"><input id=nc placeholder="Category, e.g. Starters" list=cats><datalist id=cats></datalist><input id=np type=number placeholder="Price ₹"></div>
+  <input id=nd placeholder="Short description (optional)" style="width:100%">
+  <div class=row><img id=dpv class=th hidden alt=""><input type=file id=nf accept="image/*"></div><small>${DISH_NOTE}</small>
+  <div class=row><button onclick=saveDish()>Save dish</button><button class=alt id=dc hidden onclick=resetDish()>Cancel edit</button></div></div>
+  <div class=row><label>Upload Excel menu <input type=file id=xf accept=".xlsx,.xls,.csv"></label><button class=alt onclick=expMenu()>Download menu sheet</button></div>
+  <small>Excel columns: Item, Category, Price, Available (Yes/No), Description. Uploading replaces the menu and keeps photos of dishes with the same name.</small></div>
+  <div class=card><h3>Restaurant profile</h3><div id=pf></div><div class=row><button onclick=saveProfile()>Save profile</button></div></div>
+  <div class=card><h3>Menu style and table QR codes</h3><div id=des></div></div>`;
+  $('#nf').onchange=async e=>{const f=e.target.files[0];if(!f)return;D.photo=await shrink(f,480,360);$('#dpv').src=D.photo;$('#dpv').hidden=false};
+  $('#xf').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+    const old={};S.menu.forEach(m=>old[m.item.toLowerCase()]=m.photo);
+    const wb=XLSX.read(await f.arrayBuffer()),rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+    const items=rows.filter(x=>x.Item).map(x=>({item:String(x.Item),category:x.Category||'',price:Number(x.Price)||0,available:avail(x.Available??'yes'),description:x.Description||'',photo:old[String(x.Item).toLowerCase()]||''}));
+    S.menu=(await call('saveMenu',{rid:S.id,pin:S.pin,items})).items;drawMenu();say('Menu uploaded')};
+  mountPF($('#pf'),r);drawMenu();drawAlertBtn();drawDesign();pollOrders();timer=setInterval(pollOrders,5000);
+}
+window.signin=id=>{st.set('pin_'+id,$('#pn').value.trim());route()};
+window.saveProfile=async()=>{await call('saveProfile',{rid:S.id,pin:S.pin,r:readPF()});Object.assign(S.r,readPF());drawDesign();say('Profile saved')};
+
+/* ---------- new-order alerts: sound, desktop notification, tab title ---------- */
+function drawAlertBtn(){$('#alb').innerHTML=S.alerts?`<span class="tag done">🔔 Alerts on</span> <small>Keep this page open. It beeps when a new order arrives.</small>`:`<button onclick=enableAlerts()>🔔 Turn on sound alerts</button> <small>Browsers need one tap before they can play sound.</small>`}
+window.enableAlerts=()=>{AU=AU||new(window.AudioContext||window.webkitAudioContext)();AU.resume();
+  if('Notification'in window&&Notification.permission=='default')Notification.requestPermission();
+  S.alerts=1;drawAlertBtn();beep()};
+function beep(){if(!AU)return;[0,.3,.6].forEach(t=>{const o=AU.createOscillator(),g=AU.createGain(),n=AU.currentTime+t;
+  o.frequency.value=880;o.connect(g);g.connect(AU.destination);g.gain.setValueAtTime(.35,n);g.gain.exponentialRampToValueAtTime(.001,n+.22);o.start(n);o.stop(n+.25)})}
+function notify(list){
+  if(S.alerts)beep();
+  document.title='🔔 ('+list.length+') New order';
+  if('Notification'in window&&Notification.permission=='granted')list.forEach(o=>{try{new Notification('New order · Table '+o.table,{body:o.items+' · ₹'+o.total})}catch(e){}});
+  say('New order from table '+list[0].table)}
+addEventListener('focus',()=>{if(document.title.startsWith('🔔'))document.title=S.r?.name||'QR Hub'});
+
+async function pollOrders(){
+  const{orders}=await call('orders',{rid:S.id,pin:S.pin});S.orders=orders;if(!$('#oP'))return;
+  const fresh=seen?orders.filter(o=>!seen.has(o.id)&&o.status!='completed'):[];
+  seen=new Set(orders.map(o=>o.id));if(fresh.length)notify(fresh);
+  const card=o=>`<div class=card><b>Table ${esc(o.table)}</b> <small>${new Date(+o.time).toLocaleTimeString()}</small><br>${esc(o.items)}<br>₹${esc(o.total)} ${o.status=='completed'?'':`<button onclick="done('${esc(o.id)}')">Mark completed</button>`}</div>`;
+  $('#oP').innerHTML=orders.filter(o=>o.status!='completed').map(card).join('')||'<small>No orders in progress.</small>';
+  $('#oC').innerHTML=orders.filter(o=>o.status=='completed').slice(-20).reverse().map(card).join('')||'<small>Nothing completed yet.</small>';
+}
+window.done=async id=>{await call('setStatus',{rid:S.id,pin:S.pin,id,status:'completed'});pollOrders()};
+
+/* ---------- menu management ---------- */
+function drawMenu(){
+  $('#cats').innerHTML=[...new Set(S.menu.map(m=>m.category).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('');
+  $('#mn').innerHTML=S.menu.map((m,i)=>`<div class=mrow><input type=checkbox ${avail(m.available)?'checked':''} onchange="tog(${i},this.checked)" aria-label="Available">
+  ${m.photo?`<img class=th src="${esc(m.photo)}" alt="">`:'<span class="th ph">🍽</span>'}
+  <div class=gr><b>${esc(m.item)}</b><br><small>${esc(m.category)} · ₹${esc(m.price)}${avail(m.available)?'':' · sold out'}</small></div>
+  <button class=alt onclick="editItem(${i})">Edit</button><button class=alt onclick="delItem(${i})">Delete</button></div>`).join('')||'<p>No dishes yet. Add one below or upload an Excel sheet.</p>';
+}
+window.tog=async(i,v)=>{await call('setAvail',{rid:S.id,pin:S.pin,id:S.menu[i].id,v});S.menu[i].available=v;drawMenu()};
+window.resetDish=()=>{D={id:'',photo:''};['ni','nc','np','nd','nf'].forEach(k=>$('#'+k).value='');$('#dpv').hidden=true;$('#dc').hidden=true;$('#dt').textContent='Add a dish'};
+window.editItem=i=>{const m=S.menu[i];D={id:m.id,photo:m.photo||''};
+  $('#ni').value=m.item;$('#nc').value=m.category;$('#np').value=m.price;$('#nd').value=m.description||'';
+  $('#dpv').hidden=!D.photo;$('#dpv').src=D.photo;$('#dc').hidden=false;$('#dt').textContent='Edit '+m.item;$('#ni').scrollIntoView({behavior:'smooth',block:'center'})};
+window.saveDish=async()=>{
+  const item=$('#ni').value.trim();if(!item)return say('Enter the dish name');
+  const old=S.menu.find(m=>m.id==D.id);
+  const it={id:D.id,item,category:$('#nc').value.trim(),price:Number($('#np').value)||0,description:$('#nd').value.trim(),photo:D.photo,available:old?avail(old.available):true};
+  it.id=(await call('saveItem',{rid:S.id,pin:S.pin,item:it})).id;
+  const k=S.menu.findIndex(m=>m.id==it.id);if(k<0)S.menu.push(it);else S.menu[k]=it;
+  resetDish();drawMenu();say('Dish saved')};
+window.delItem=async i=>{if(!confirm('Delete '+S.menu[i].item+'?'))return;
+  await call('deleteItem',{rid:S.id,pin:S.pin,id:S.menu[i].id});S.menu.splice(i,1);drawMenu()};
+const sheetOut=(rows,name,file)=>{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),name);XLSX.writeFile(wb,file)};
+window.expMenu=()=>sheetOut(S.menu.map(m=>({Item:m.item,Category:m.category,Price:m.price,Available:avail(m.available)?'Yes':'No',Description:m.description||''})),'Menu',S.id+'-menu.xlsx');
+window.expOrders=()=>sheetOut(S.orders.map(o=>({OrderID:o.id,Time:new Date(+o.time).toLocaleString(),Table:o.table,Items:o.items,Total:o.total,Status:o.status})),'Orders',S.id+'-orders.xlsx');
+
+/* ---------- design + one QR per table ---------- */
+const tables=()=>Array.from({length:Math.max(1,+S.r.tables||1)},(_,i)=>i+1);
+const qrUrl=t=>{const c=document.createElement('canvas');drawQR(c,menuUrl(S.id,t),S.r,'Table '+t);return c.toDataURL()};
+function drawDesign(){
+  const r=S.r,opt=(k,v)=>`<div class="opt ${r[k]==v?'on':''}" onclick="setD('${k}','${v}')">${v}</div>`;
+  $('#des').innerHTML=`<p>Menu page style</p><div class=row>${['bistro','neon','garden'].map(v=>opt('menuTheme',v)).join('')}<a href="${esc(menuUrl(S.id))}" target=_blank><button class=alt>Preview menu</button></a></div>
+  <p>QR style</p><div class=row>${['square','dots','rounded'].map(v=>opt('qrStyle',v)).join('')}<input type=color value="${esc(r.color)}" onchange="setD('color',this.value)" aria-label="QR colour"></div>
+  <p><b>${tables().length} table QR codes.</b> Each opens the menu with its table already filled in. Change the number of tables in the profile above.</p>
+  <div class=row><button onclick=printQR()>Print all QR codes</button></div>
+  <div class=qg>${tables().map(t=>`<div class=card2><canvas id=q${t}></canvas><div class=row><button class=alt onclick="dlQR(${t})">Download Table ${t} (PNG)</button></div></div>`).join('')}</div>`;
+  tables().forEach(t=>drawQR($('#q'+t),menuUrl(S.id,t),r,'Table '+t));
+}
+window.setD=async(k,v)=>{S.r[k]=v;await call('saveDesign',{rid:S.id,pin:S.pin,menuTheme:S.r.menuTheme,qrStyle:S.r.qrStyle,color:S.r.color});drawDesign()};
+window.dlQR=t=>{const a=document.createElement('a');a.href=$('#q'+t).toDataURL();a.download=S.id+'-table-'+t+'.png';a.click()};
+window.printQR=()=>{const d=document.createElement('div');d.id='qrsheet';
+  d.innerHTML=tables().map(t=>`<div class=pq><img src="${qrUrl(t)}" alt="Table ${t}"><div>${esc(S.r.name)}</div></div>`).join('');
+  document.body.append(d);setTimeout(()=>{print();d.remove()},150)};
+function drawQR(cv,url,{qrStyle,color},cap){
+  const q=qrcode(0,'M');q.addData(url);q.make();
+  const n=q.getModuleCount(),s=10,m=3,w=(n+2*m)*s;
+  cv.width=w;cv.height=w+(cap?60:0);const c=cv.getContext('2d');
+  c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.fillStyle=color;
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x)){
+    const px=(x+m)*s,py=(y+m)*s;c.beginPath();
+    if(qrStyle=='dots')c.arc(px+s/2,py+s/2,s*.43,0,7);
+    else if(qrStyle=='rounded')c.roundRect(px+.5,py+.5,s-1,s-1,4);
+    else c.rect(px,py,s,s);
+    c.fill();
+  }
+  if(cap){c.textAlign='center';c.font='bold 26px sans-serif';c.fillText(cap,w/2,w+22);c.font='16px sans-serif';c.fillText('Scan to order',w/2,w+46)}
+}
+
+/* ---------- customer menu page ---------- */
+async function menu(id,tb){
+  const{restaurant:r,menu}=await call('get',{rid:id});
+  document.body.className='t-'+r.menuTheme;document.title=r.name;
+  const q={},total=()=>menu.reduce((s,m)=>s+(q[m.id]||0)*Number(m.price),0),key='ord_'+id+'_'+(tb||'');
+  const cats=[...new Set(menu.map(m=>m.category||'Menu'))];
+  app.innerHTML=`<header class=rh>${r.cover?`<img class=cover src="${esc(r.cover)}" alt="${esc(r.name)}">`:'<div class="cover nc"></div>'}
+  <h1>${esc(r.name)}</h1><div class=sub>${esc(r.cuisine)}</div>${r.description?`<p>${esc(r.description)}</p>`:''}
+  <div class=meta>${r.address?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.address)}" target=_blank>📍 ${esc(r.address)}</a>`:''}${r.phone?`<a href="tel:${esc(r.phone)}">📞 ${esc(r.phone)}</a>`:''}${r.hours?`<span>🕒 ${esc(r.hours)}</span>`:''}</div>
+  ${tb?`<div class=tbl>Table ${esc(tb)}</div>`:''}</header><div id=tr></div>
+  <nav class=chips>${cats.map((c,i)=>`<span class=chip onclick="document.getElementById('c${i}').scrollIntoView({behavior:'smooth'})">${esc(c)}</span>`).join('')}</nav><div id=ml></div><div id=ck></div>`;
+  const draw=()=>{
+    const tv=$('#tb')?.value||'';
+    $('#ml').innerHTML=cats.map((c,i)=>`<h3 id=c${i} style="margin-top:18px">${esc(c)}</h3>`+menu.filter(m=>(m.category||'Menu')==c).map(m=>{const a=avail(m.available);
+      return `<div class="dish ${a?'':'off'}"><div class=gr><b>${esc(m.item)}</b><br>₹${esc(m.price)}${m.description?`<br><small>${esc(m.description)}</small>`:''}${a?'':'<br><small>Sold out</small>'}</div>
+      <div class=ctl>${m.photo?`<img class=im src="${esc(m.photo)}" alt="">`:''}${a?`<div class=row><button onclick="qty('${esc(m.id)}',-1)" aria-label="Remove one">−</button>${q[m.id]||0}<button onclick="qty('${esc(m.id)}',1)" aria-label="Add one">+</button></div>`:''}</div></div>`}).join('')).join('')||'<p>The menu is coming soon.</p>';
+    $('#ck').innerHTML=total()?`<div class=row>${tb?'':`<input id=tb type=number min=1 placeholder="Table number" value="${esc(tv)}">`}<button onclick=place()>Place order, ₹${total()}</button></div>`:'';
+  };
+  window.qty=(i,d)=>{q[i]=Math.max(0,(q[i]||0)+d);draw()};
+  const track=(oid,wa)=>{clearInterval(timer);
+    const f=async()=>{const{status}=await call('order',{id:oid});
+      if(!status){lk.del(key);$('#tr').innerHTML='';return clearInterval(timer)}
+      $('#tr').innerHTML=`<div class=trk><b>Order ${esc(oid)}</b><br>${status=='completed'?'✅ Completed. Enjoy your meal!':'👩‍🍳 Your order is being prepared…'}${wa&&status!='completed'?`<div class=row><a href="${esc(wa)}" target=_blank><button>Send order on WhatsApp</button></a></div>`:''}</div>`;
+      if(status=='completed'){clearInterval(timer);lk.del(key)}};
+    f();timer=setInterval(f,4000)};
+  window.place=async()=>{
+    const t=tb||$('#tb').value.trim();if(!t)return say('Enter your table number');
+    const picked=menu.filter(m=>q[m.id]),lines=picked.map(m=>({id:m.id,qty:q[m.id]})),sum=total();
+    const w=r.whatsapp?window.open('','_blank'):null;
+    let oid;try{({id:oid}=await call('place',{rid:id,table:t,lines}))}catch(e){if(w)w.close();throw e}
+    const wa=r.whatsapp?'https://wa.me/'+r.whatsapp+'?text='+encodeURIComponent('New order for '+r.name+'\nTable '+t+'\n'+picked.map(m=>q[m.id]+'× '+m.item).join('\n')+'\nTotal ₹'+sum+'\nOrder '+oid):'';
+    if(w)w.location=wa;
+    lk.set(key,oid);Object.keys(q).forEach(k=>delete q[k]);draw();track(oid,wa);scrollTo({top:0,behavior:'smooth'})};
+  draw();
+  if(lk.get(key))track(lk.get(key));
+}
+</script></body></html>
